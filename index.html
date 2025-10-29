@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Méteo par ville</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<!-- <link rel="stylesheet" href="videos/"> -->
+
+<body>
+  <style>
+    body {
+      padding: 40px;
+      height: 100vh;
+      overflow: hidden;
+
+    }
+
+    #video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      z-index: -1;
+      /* Derrière le contenu */
+    }
+
+    #video video {
+      min-width: 100%;
+      min-height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .resultat {
+      display: flex;
+      flex-wrap: wrap;
+      /* padding-left: 10px; */
+      /* height: 50%;
+      width: 100%; */
+      /* align-items: center; */
+      /* visibility: hidden;  */
+    }
+
+    .resultat .prevision div {
+      border: 2px solid black;
+      /* height: 10%;
+      width: 10%;  */
+      text-align: center;
+      margin: 10px;
+      border-radius: 5px;
+
+    }
+
+    /* .flou {
+      backdrop-filter: blur(10px);
+      width: 50%;
+    } */
+
+    .flou {
+      backdrop-filter: blur(10px);
+      /* -webkit-backdrop-filter: blur(10px); */
+      background: rgba(0, 0, 0, 0.4);
+      /* ajoute du contraste */
+      border-radius: 20px;
+      padding: 30px;
+      width: 50%;
+      margin: auto;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .prevision {
+      display: flex;
+      flex-wrap: wrap;
+
+    }
+
+    .forecast-item {
+      display: inline-block;
+      text-align: center;
+      margin: 10px;
+    }
+
+    .forecast-day {
+      display: inline-block;
+      text-align: center;
+      margin: 10px;
+    }
+
+    p {
+      margin: 10;
+      width: 100%;
+    }
+  </style>
+  <div id="video">
+    <video autoplay muted loop playsinline>
+      <source src="videos/Fond1.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="flou">
+    <h1>Météo par ville 🌍</h2>
+      <p>
+        Ville : <input type="text" id="ville" placeholder="Ex paris" value="">
+        <button id="bouton"> charger la météo</button>
+      </p>
+
+      <div id="resultat">
+        <p>Entre une ville et clique sur le bouton !</p>
+      </div>
+
+      <div id="prevision">
+      </div>
+
+      <div id="jours-avenir">
+      </div>
+
+  </div>
+
+
+
+
+  <script>
+    let apikey = '2dcba556630484a63b0c9ab57e94b54e'
+    let bouton = document.getElementById("bouton");
+
+
+
+    bouton.addEventListener('click', function chargerMeteo() {
+      let city = document.getElementById("ville").value;
+
+      if (!city) {
+        alert("Merci de saissir une ville !")
+      }
+      async function meteoJour(city) {
+        let url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apikey}&units=metric`
+        let reponse = await fetch(url);
+        let data = await reponse.json();
+        // let list = await reponse.json();
+        console.log(data);
+        // retourner la meteo du jour
+        //  https://openweathermap.org/img/wn/${icon}@2x.png
+        let temp = Math.round(data.main.temp);
+        let ressentie = Math.round(data.main.feels_like);
+        let vent = (data.wind.speed * 3.6).toFixed(1); // conversion m/s → km/h
+        let icon = data.weather[0].icon;
+        let Heure = new Date(); // Heure locale actuelle
+
+        let html = `<h3>Météo actuelle à ${city}</h3>`;
+        html += `<p style="font-size:1.2em"><img src="https://openweathermap.org/img/wn/${icon}@2x.png">${temp} °C</p>`;
+        html += `<p>Ressenti : ${ressentie} °C</p>`;
+        html += `<p>Vent : ${vent} km/h</p>`;
+        html += `<p>Heure locale : ${Heure.toLocaleTimeString()}</p>`;
+        document.getElementById("resultat").innerHTML = html;
+        console.log(icon);
+
+        if (icon == '13d') {
+          html += `<video autoplay muted loop playsinline>
+             <source src="videos/neige.mp4" type="video/mp4">
+             </video>`
+          document.getElementById("video").innerHTML = html;
+        } else if (icon == '01d' || icon == '02d') {
+          html += `<video autoplay muted loop playsinline>
+             <source src="videos/ciel degager.mp4" type="video/mp4">
+             </video>`
+          document.getElementById("video").innerHTML = html;
+        } else if (icon == '04d' || icon == '03d') {
+          html += `<video autoplay muted loop playsinline>
+             <source src="videos/ciel voilet.mp4" type="video/mp4">
+             </video>`
+          document.getElementById("video").innerHTML = html;
+        }
+        else if (icon == '10d' || icon == '09d') {
+          html += `<video autoplay muted loop playsinline>
+             <source src="videos/pluie.mp4" type="video/mp4">
+             </video>`
+          document.getElementById("video").innerHTML = html;
+        }
+        else if (icon == '11d') {
+          html += `<video autoplay muted loop playsinline>
+             <source src="videos/orage.mp4" type="video/mp4">
+             </video>`
+          document.getElementById("video").innerHTML = html;
+        } else {
+          html += `<video autoplay muted loop playsinline>
+             <source src="videos/brume.mp4" type="video/mp4">
+             </video>`
+          document.getElementById("video").innerHTML = html;
+        }
+      }
+
+      async function previsionMeteo(city) {
+        let url = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apikey}&units=metric`;
+        let response = await fetch(url);
+        let data = await response.json();
+
+
+        // Prévisions prochaines heures
+        let html = `<h3>Prévisions prochaines heures</h3><div id="prevision">`;
+        for (let i = 1; i <= 7; i++) {
+          const timestamp = data.list[i].dt * 1000;
+          const date = new Date(timestamp);
+          const hourStr = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+          const temp = Math.round(data.list[i].main.temp);
+          const code = data.list[i].weather[0].icon;
+          const iconUrl = `https://openweathermap.org/img/wn/${code}@2x.png`;
+          html += `
+                <div class="forecast-item">
+                  <div>${hourStr}</div>
+                  <div style="font-size:2em"><img src="${iconUrl}" alt="Météo"></div>
+                  <div>${temp} °C</div>
+                </div>
+              `;
+
+        }
+        document.getElementById("prevision").innerHTML = html;
+      }
+      // Prévisions prochaines jours
+      async function previsionJoursAvenir(city) {
+        const url = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apikey}&units=metric`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        // On filtre les entrées de l'heure "12:00:00" pour avoir un point fixe dans la journée
+        const dailyForecasts = data.list.filter(item => item.dt_txt.includes("12:00:00"));
+
+        let html = `<h3>Prévisions des prochains jours</h3><div class="days">`;
+
+        dailyForecasts.forEach(item => {
+          const date = new Date(item.dt * 1000);
+          const day = date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+          const temp = Math.round(item.main.temp);
+          const icon = item.weather[0].icon;
+          const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+          html += `
+      <div class="forecast-day">
+        <div><strong>${day}</strong></div>
+        <div><img src="${iconUrl}" alt="Météo"></div>
+        <div>${temp} °C</div>
+      </div>
+    `;
+        });
+
+        html += `</div>`;
+        document.getElementById("jours-avenir").innerHTML = html;
+      }
+
+      // appeler les trois fonctions
+
+      meteoJour(city);
+      previsionMeteo(city);
+      previsionJoursAvenir(city);
+
+    })
+    city = '';
+  </script>
+
+
+</body>
+
+</html>
